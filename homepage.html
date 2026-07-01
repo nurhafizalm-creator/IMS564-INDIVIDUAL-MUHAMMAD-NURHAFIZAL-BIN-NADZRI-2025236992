@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - RacewayHub RC</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root { --primary: #111; --secondary: #555; --bg-color: #E1DCC9; --card-bg: #ffffff; --accent: #e63946; --text-dark: #2b2d42; --text-light: #fdfdfd; }
+        
+        body { 
+            margin: 0; 
+            padding: 0; 
+            font-family: 'Inter', sans-serif; 
+            padding-bottom: 0; /* Ubah padding agar footer rapat bawah */
+            background-image: url('https://png.pngtree.com/background/20220726/original/pngtree-racing-abstract-stripes-background-with-baby-blue-grey-and-white-free-picture-image_1812092.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            background-blend-mode: overlay;
+            background-color: rgba(0, 0, 0, 0.7);
+            color: var(--text-dark); 
+        }
+        
+        h1, h2, h3 { margin: 0; font-weight: 600; }
+        
+        header { 
+            background-image: url('https://static.vecteezy.com/system/resources/previews/062/614/919/non_2x/dark-gray-abstract-racing-background-with-black-abstract-pattern-vector.jpg');
+            background-size: cover;
+            background-position: center;
+            background-color: rgba(0, 0, 0, 0.8);
+            background-blend-mode: multiply;
+            
+            border-bottom: 2px solid #000;
+            padding: 20px 5%; box-shadow: 0 1px 5px rgba(0,0,0,0.05); display: flex; align-items: center; position: sticky; top: 0; z-index: 100; 
+        }
+        .header-logo { flex: 1; display: flex; justify-content: flex-start; }
+        
+        .header-logo h1 { 
+            font-size: 32px; 
+            color: #fff; 
+            text-shadow: 2px 2px 4px #000; 
+            font-family: 'Bebas Neue', cursive; 
+            letter-spacing: 2px;
+            font-style: italic;
+        }
+        
+        .nav-container { flex: 2; display: flex; justify-content: center; }
+        .header-actions { flex: 1; display: flex; justify-content: flex-end; }
+        
+        .nav-menu { display: flex; gap: 10px; background: rgba(255, 255, 255, 0.15); padding: 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); }
+        .nav-menu a { 
+            text-decoration: none; color: #fff; font-weight: 500; font-size: 15px; 
+            padding: 8px 16px; border-radius: 4px; transition: all 0.3s ease;
+        }
+        .nav-menu a:hover, .nav-menu a.active { background: #fff; color: #000; font-weight: 600; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        
+        .logout-btn { background-color: #e63946; color: #fff; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 14px; font-weight: bold; text-transform: uppercase; transition: all 0.2s; }
+        .logout-btn:hover { background-color: #c1121f; color: #fff; } 
+        
+        .container { max-width: 1200px; margin: 0 auto; padding: 40px 5%; }
+        .section-title { font-size: 22px; margin-bottom: 20px; color: var(--text-dark); }
+        .content-box { background: var(--card-bg); padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-top: 20px; line-height: 1.6; }
+
+        .hero-banner { width: 100%; height: 500px; margin-bottom: 50px; border-radius: 12px; background-color: var(--primary); display: flex; align-items: flex-end; box-shadow: 0 8px 20px rgba(0,0,0,0.1); position: relative; overflow: hidden; }
+        
+        .slide { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-size: cover; background-position: center; background-repeat: no-repeat; opacity: 0; transition: opacity 1.5s ease-in-out; z-index: 0; display: flex; align-items: flex-end; }
+        .slide.active { opacity: 1; z-index: 1; }
+        
+        .hero-content { background: linear-gradient(transparent, rgba(0,0,0,0.9)); width: 100%; padding: 80px 30px 30px; color: white; box-sizing: border-box; position: relative; z-index: 2; }
+        
+        .clickable-heading { 
+            font-size: 34px; 
+            margin-bottom: 10px; 
+            display: inline-block; 
+            cursor: pointer; 
+            transition: color 0.3s; 
+            font-family: 'Bebas Neue', cursive; 
+            font-style: italic; 
+            font-weight: bold; 
+            letter-spacing: 2px; 
+            text-shadow: 2px 2px 4px #000; 
+        }
+        .clickable-heading:hover { color: var(--accent); }
+        .clickable-heading span { font-size: 16px; font-weight: 400; opacity: 0.8; margin-left: 10px; color: #ddd; font-family: 'Inter', sans-serif; font-style: normal; letter-spacing: normal; text-shadow: none; }
+        
+        .slide-btn { position: absolute; top: 50%; transform: translateY(-50%); background-color: rgba(0,0,0,0.6); color: white; border: none; padding: 15px 20px; font-size: 24px; cursor: pointer; z-index: 10; transition: 0.3s; border-radius: 8px; }
+        .slide-btn:hover { background-color: var(--accent); }
+        .slide-btn.prev { left: 15px; }
+        .slide-btn.next { right: 15px; }
+
+        .dark-info-section { 
+            background-image: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('https://i.pinimg.com/1200x/ad/2f/c5/ad2fc52efd92d648923b53389dc99885.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            padding: 40px; 
+            border-radius: 12px; 
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2); 
+            margin-bottom: 50px; 
+        }
+        
+        .dark-info-section .intro-text { 
+            font-size: 16px; line-height: 1.7; color: #e2e8f0; margin-bottom: 40px; max-width: 900px; margin-left: auto; margin-right: auto; text-align: justify;
+            background-color: rgba(0, 0, 0, 0.6); padding: 30px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        
+        .dark-info-section .red-links { display: flex; justify-content: center; margin-bottom: 50px; flex-wrap: wrap; gap: 25px; }
+        
+        .dark-info-section .red-links a { 
+            color: #ffffff !important; text-decoration: none; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; transition: color 0.2s ease-in-out, transform 0.2s ease-in-out, background-color 0.2s ease-in-out; 
+            background-color: #ff0000; padding: 12px 25px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.15);
+            display: flex; align-items: center; gap: 8px;
+        }
+        .dark-info-section .red-links a:hover { background-color: #cc0000; color: #ffffff !important; text-decoration: underline; }
+        
+        .ymal-container { display: flex; flex-wrap: wrap; gap: 40px; border-top: 1px solid rgba(255, 255, 255, 0.15); padding-top: 30px; }
+        .ymal-left { flex: 1; min-width: 200px; }
+        .ymal-left h2 { font-size: 28px; font-family: 'Bebas Neue', cursive; text-transform: uppercase; letter-spacing: 2px; margin: 0; color: #ffffff; font-weight: bold; font-style: italic; }
+        
+        .ymal-right { 
+            flex: 2.5; min-width: 300px; display: flex; flex-direction: column; gap: 25px; 
+            background-color: rgba(0, 0, 0, 0.6); padding: 30px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        
+        .ymal-item { display: flex; flex-direction: column; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 20px; }
+        .ymal-item:last-child { border-bottom: none; padding-bottom: 0; }
+        .ymal-title { font-size: 18px; font-weight: 700; text-transform: uppercase; color: #ffffff; margin-bottom: 6px; font-family: Impact, 'Arial Black', sans-serif; letter-spacing: 0.5px; }
+        .ymal-categories { font-size: 13px; color: #cbd5e1; line-height: 1.4; }
+
+        /* Footer Style */
+        footer {
+            background-color: #000;
+            color: #fff;
+            text-align: center;
+            padding: 20px;
+            margin-top: 50px;
+            border-top: 2px solid #e63946;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-logo"><h1>RacewayHubRC</h1></div>
+        <div class="nav-container">
+            <nav class="nav-menu">
+                <a href="homepage.html" class="active">HOME</a>
+                <a href="dashboard.html">DASHBOARD</a>
+                <a href="tracks.html">TRACKS</a>
+                <a href="booking.html">BOOKING</a>
+                <a href="about.html">ABOUT US</a>
+            </nav>
+        </div>
+        <div class="header-actions">
+            <button class="logout-btn" onclick="window.location.href='index.html'">Log Out</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="hero-banner">
+            <div class="slide active" style="background-image: url('https://events.redrc.net/wp-content/uploads/2025/08/eBugFP_Burak.jpg');">
+                <div class="hero-content">
+                    <h1 class="clickable-heading" onclick="window.location.href='booking.html?track=Event:+Buggy+Nitro+Weekend'">
+                        Event: Buggy Nitro Weekend <span></span>
+                    </h1>
+                    <p>Join us this Saturday for the ultimate showdown. Special rates apply for early bookings.</p>
+                </div>
+            </div>
+            <div class="slide" style="background-image: url('https://i.redd.it/4nperhfjdc0c1.jpeg');">
+                <div class="hero-content">
+                    <h1 class="clickable-heading" onclick="window.location.href='booking.html?track=Event:+RC+Drift+Competition'">
+                        Event: RC Drift Competition <span></span>
+                    </h1>
+                    <p>Experience the ultimate RWD RC Drift showdown. Secure your spot now to watch or compete!</p>
+                </div>
+            </div>
+            <button class="slide-btn prev" onclick="changeSlide(-1)">&#10094;</button>
+            <button class="slide-btn next" onclick="changeSlide(1)">&#10095;</button>
+        </div>
+
+        <div class="dark-info-section">
+            <p class="intro-text">
+                <b>RacewayHubRC is a high-performance booking and event management ecosystem that provides a seamless, professional interface for enthusiasts to reserve track time for any discipline...</b>
+            </p>
+            <div class="red-links">
+                <a href="https://youtu.be/lmDEnxTP-zc?si=HZKtFJ-KIvQCVKNN" target="_blank">FINAL RACE ASPHALT 2024</a>
+                <a href="https://youtu.be/gGlseJlx1Dk?si=zUCFENeB5oCi29Av" target="_blank">PRO NITRO BUGGY</a>
+                <a href="https://youtu.be/kjgjjdMeERc?si=XWO8buOo0d20NV-L" target="_blank">YOKOMO RC DRIFT MASTER</a>
+            </div>
+            <div class="ymal-container">
+                <div class="ymal-left"><h2>YOU MAY ALSO LIKE</h2></div>
+                <div class="ymal-right">
+                    <div class="ymal-item"><span class="ymal-title">FERRARI CHALLENGE NORTH AMERICA</span></div>
+                    <div class="ymal-item"><span class="ymal-title">ROLEX MONTEREY MOTORSPORTS REUNION</span></div>
+                    <div class="ymal-item"><span class="ymal-title">FIA WORLD MOTORSPORT GAMES</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 RacewayHub RC. All rights reserved.</p>
+    </footer>
+    
+    <script>
+        let currentSlide = 0;
+        let slideInterval;
+        const slides = document.querySelectorAll('.slide');
+
+        window.onload = function() { startSlideshow(); };
+        
+        function startSlideshow() {
+            if(slides.length === 0) return;
+            slideInterval = setInterval(() => { moveSlide(1); }, 4000); 
+        }
+
+        function moveSlide(step) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (currentSlide + step + slides.length) % slides.length;
+            slides[currentSlide].classList.add('active');
+        }
+
+        function changeSlide(step) {
+            clearInterval(slideInterval);
+            moveSlide(step);
+            slideInterval = setInterval(() => { moveSlide(1); }, 4000);
+        }
+    </script>
+</body>
+</html>

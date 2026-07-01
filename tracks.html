@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tracks - RacewayHub RC</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #111; --secondary: #555; --bg-color: #E1DCC9; --card-bg: #ffffff; --accent: #e63946; --text-dark: #EEEEEE; }
+        
+        body { 
+            margin: 0; 
+            padding: 0; 
+            font-family: 'Inter', sans-serif; 
+            background-image: url('https://png.pngtree.com/background/20220726/original/pngtree-racing-abstract-stripes-background-with-baby-blue-grey-and-white-free-picture-image_1812092.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            
+            background-blend-mode: overlay;
+            background-color: rgba(0, 0, 0, 0.7);
+            
+            color: var(--text-dark); 
+            padding-bottom: 0; 
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        h1, h2, h3 { margin: 0; font-weight: 600; }
+        
+        header { 
+            background-image: url('https://static.vecteezy.com/system/resources/previews/062/614/919/non_2x/dark-gray-abstract-racing-background-with-black-abstract-pattern-vector.jpg');
+            background-size: cover;
+            background-position: center;
+            
+            background-color: rgba(0, 0, 0, 0.8);
+            background-blend-mode: multiply;
+            
+            border-bottom: 2px solid #000;
+            padding: 20px 5%; box-shadow: 0 1px 5px rgba(0,0,0,0.05); display: flex; align-items: center; position: sticky; top: 0; z-index: 100; 
+        }
+        .header-logo { flex: 1; display: flex; justify-content: flex-start; }
+        
+        .header-logo h1 { 
+            font-size: 32px; 
+            color: #fff; 
+            text-shadow: 2px 2px 4px #000; 
+            font-family: 'Bebas Neue', cursive; 
+            letter-spacing: 2px;
+            font-style: italic;
+        }
+        
+        .nav-container { flex: 2; display: flex; justify-content: center; }
+        .header-actions { flex: 1; display: flex; justify-content: flex-end; }
+        
+        .nav-menu { display: flex; gap: 10px; background: rgba(255, 255, 255, 0.15); padding: 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); }
+        .nav-menu a { 
+            text-decoration: none; color: #fff; font-weight: 500; font-size: 15px; 
+            padding: 8px 16px; border-radius: 4px; transition: all 0.3s ease;
+        }
+        .nav-menu a:hover, .nav-menu a.active { background: #fff; color: #000; font-weight: 600; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        
+        .logout-btn { background-color: #e63946; color: #fff; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 14px; font-weight: bold; text-transform: uppercase; transition: all 0.2s; }
+        .logout-btn:hover { background-color: #c1121f; color: #fff; } 
+        
+        .container { flex: 1; max-width: 1200px; margin: 0 auto; padding: 40px 5%; }
+        
+        .section-title { 
+            font-size: 36px; 
+            margin-bottom: 25px; 
+            color: #fff; 
+            font-family: 'Bebas Neue', cursive; 
+            letter-spacing: 2px;
+            font-style: italic;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px #000; 
+        }
+        
+        /* Track Styles */
+        .scroller-wrapper { position: relative; }
+        .scroller { display: flex; flex-wrap: wrap; gap: 20px; padding-bottom: 20px; }
+        
+        .track-card { 
+            flex: 1; 
+            min-width: 350px; 
+            height: 260px; 
+            cursor: pointer; 
+            perspective: 1000px; 
+        }
+        
+        .track-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            border-radius: 12px;
+        }
+        
+        .track-card.flipped .track-card-inner {
+            transform: rotateY(180deg);
+        }
+        
+        .track-card-front, .track-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .track-card-front {
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .track-card-back {
+            background-color: rgba(17, 17, 17, 0.95);
+            color: white;
+            transform: rotateY(180deg);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            box-sizing: border-box;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .track-card-back h3 {
+            color: var(--accent);
+            font-family: 'Bebas Neue', cursive;
+            font-size: 28px;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+
+        .track-card-back p {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #ddd;
+            margin: 0;
+        }
+        
+        .book-btn {
+            margin-top: 20px;
+            padding: 10px 25px;
+            background-color: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: background 0.3s;
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .book-btn:hover {
+            background-color: #c1121f;
+        }
+        
+        .track-info { position: absolute; bottom: 0; width: 100%; background: linear-gradient(transparent, rgba(0,0,0,0.85)); color: white; padding: 40px 20px 15px; box-sizing: border-box; text-align: left;}
+        .track-info h3 { margin: 0 0 5px 0; font-size: 20px; letter-spacing: 0.5px; }
+        .track-info p { margin: 0; font-size: 13px; color: #ddd; }
+
+        /* Footer Style */
+        footer {
+            background-color: #000;
+            color: #fff;
+            text-align: center;
+            padding: 20px;
+            margin-top: 50px;
+            border-top: 2px solid #e63946;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-logo"><h1>RacewayHubRC</h1></div>
+        <div class="nav-container">
+            <nav class="nav-menu">
+                <a href="homepage.html">HOME</a>
+                <a href="dashboard.html">DASHBOARD</a>
+                <a href="tracks.html" class="active">TRACKS</a>
+                <a href="booking.html">BOOKING</a>
+                <a href="about.html">ABOUT US</a>
+            </nav>
+        </div>
+        <div class="header-actions">
+            <button class="logout-btn" onclick="window.location.href='index.html'">Log Out</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <h2 class="section-title">Explore Our Tracks</h2>
+        <div class="scroller-wrapper">
+            <div class="scroller">
+                
+                <div class="track-card" onclick="this.classList.toggle('flipped')">
+                    <div class="track-card-inner">
+                        <div class="track-card-front" style="background-image: url('https://thumbs.dreamstime.com/b/two-offroad-rc-cars-racing-track-oudoor-dusty-195674780.jpg');">
+                            <div class="track-info"><h3>RALLY TRACK</h3><p>Mixed Surface • Off-Road • Dirt & Gravel</p></div>
+                        </div>
+                        <div class="track-card-back">
+                            <h3>RALLY TRACK</h3>
+                            <p>Conquer mixed surfaces, dirt, and gravel. Perfect for rally enthusiasts looking to test their precision and speed on unpredictable terrain.</p>
+                            <button class="book-btn" onclick="event.stopPropagation(); window.location.href='booking.html?track=Rally+Track'">BOOK TRACK</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="track-card" onclick="this.classList.toggle('flipped')">
+                    <div class="track-card-inner">
+                        <div class="track-card-front" style="background-image: url('https://mylaps.com/wp-content/uploads/2025/01/DSC_3793-foto-via-RedRC-Large-1-1024x576-1-750x422.jpg');">
+                            <div class="track-info"><h3>TOURING TRACK</h3><p>Smooth Asphalt • On-Road • High Speed Sweepers</p></div>
+                        </div>
+                        <div class="track-card-back">
+                            <h3>TOURING TRACK</h3>
+                            <p>A smooth asphalt circuit featuring high-speed sweepers and long straights. Ideal for finely-tuned on-road touring cars.</p>
+                            <button class="book-btn" onclick="event.stopPropagation(); window.location.href='booking.html?track=Touring+Track'">BOOK TRACK</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="track-card" onclick="this.classList.toggle('flipped')">
+                    <div class="track-card-inner">
+                        <div class="track-card-front" style="background-image: url('https://www.snowshoemtn.com/-/media/snowshoe/summer/summer-2024/activities/rc-cars-2.jpg?w=1024&rev=07a262ee127941db9f971fdf93f4b769&hash=4B8E887699AE165349D5AC77000D4C25');">
+                            <div class="track-info"><h3>CRAWLING TRACK</h3><p>Uneven Trails • 4x4 Off-Road • Steep Inclines</p></div>
+                        </div>
+                        <div class="track-card-back">
+                            <h3>CRAWLING TRACK</h3>
+                            <p>Tackle steep inclines, rocky paths, and uneven trails. Built specifically for 4x4 off-road rock crawlers to test extreme articulation.</p>
+                            <button class="book-btn" onclick="event.stopPropagation(); window.location.href='booking.html?track=Crawling+Track'">BOOK TRACK</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="track-card" onclick="this.classList.toggle('flipped')">
+                    <div class="track-card-inner">
+                        <div class="track-card-front" style="background-image: url('https://sg-test-11.slatic.net/p/ce11ef4ca08becad456d39ef4cd85e15.jpg');">
+                            <div class="track-info"><h3>MICRO MINI TRACK</h3><p>High Traction • 1/28 Scale • Precision Maneuvering</p></div>
+                        </div>
+                        <div class="track-card-back">
+                            <h3>MICRO MINI TRACK</h3>
+                            <p>A high-traction indoor track designed for 1/28 scale cars. Features tight turns requiring extreme precision maneuvering.</p>
+                            <button class="book-btn" onclick="event.stopPropagation(); window.location.href='booking.html?track=Micro+Mini+Track'">BOOK TRACK</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="track-card" onclick="this.classList.toggle('flipped')">
+                    <div class="track-card-inner">
+                        <div class="track-card-front" style="background-image: url('https://rctrack.ca/wp-content/uploads/2022/05/47045805754_514458a2a1_o.jpg');">
+                            <div class="track-info"><h3>BUGGY TRACK</h3><p>Rough Terrain • Jumps & Technical Sections</p></div>
+                        </div>
+                        <div class="track-card-back">
+                            <h3>BUGGY TRACK</h3>
+                            <p>Navigate through rough terrain, massive jumps, and technical sections. The ultimate testing ground for off-road buggies.</p>
+                            <button class="book-btn" onclick="event.stopPropagation(); window.location.href='booking.html?track=Buggy+Track'">BOOK TRACK</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="track-card" onclick="this.classList.toggle('flipped')">
+                    <div class="track-card-inner">
+                        <div class="track-card-front" style="background-image: url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRZIQZuiQ_XDCY6dJjp9tYclMm5LytfEhtbXvQUW0oRzA&s=10');">
+                            <div class="track-info"><h3>DRIFT TRACK</h3><p>Polished Concrete • Technical Layout • Drift Specific</p></div>
+                        </div>
+                        <div class="track-card-back">
+                            <h3>DRIFT TRACK</h3>
+                            <p>Polished concrete surface with a highly technical layout. Master the art of controlled slides and tandem runs on this drift-specific circuit.</p>
+                            <button class="book-btn" onclick="event.stopPropagation(); window.location.href='booking.html?track=Drift+Track'">BOOK TRACK</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 RacewayHub RC. All rights reserved.</p>
+    </footer>
+</body>
+</html>
